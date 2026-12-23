@@ -1776,8 +1776,8 @@
       var s = it.set || String(it.name).split(" ")[0];
       sets[s] = (sets[s] || 0) + 1;
     });
-    var bits = Object.keys(sets).map(function (k) { return k + " " + sets[k] + "/6"; });
-    return bits.join(" · ") || "No set pieces yet. Two, four, and six of a name start to matter.";
+    var bits = Object.keys(sets).map(function (k) { return k + " " + sets[k] + "/5"; });
+    return bits.join(" · ") || "No set pieces yet. Two of a name, then four.";
   }
   function buyGear(g) {
     var INV = window.LegendsCampaignInventory;
@@ -2319,7 +2319,6 @@
       if (!kit().equipment.length && !heroProg().storage.length && !heroProg().bagGear.length) html += "<p>Nothing in the lockers yet. The armory and the weaponsmith are across the yard.</p>";
     } else if (shop.kind === "pack") {
       var pp = heroProg();
-      html += "<p>" + esc(setLine()) + "</p>";
       html += "<p>Worn " + kit().equipment.length + "/6 · bag " + pp.bagGear.length + "/12. Save a setup, then wear it later.</p>";
       html += "<div class='rowbtns'><button type='button' data-setup-save='field'>Save field</button><button type='button' data-setup-wear='field'>Wear field</button></div>";
       html += "<div class='rowbtns'><button type='button' data-setup-save='siege'>Save siege</button><button type='button' data-setup-wear='siege'>Wear siege</button></div>";
