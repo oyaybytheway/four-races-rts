@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>LEGENDS — Story</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #07060f; color: #f3efe2; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  #boot { position: fixed; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: #07060f url("splash.jpg") top center / 100% auto no-repeat; z-index: 8; }
+  #boot div { margin: 0 16px max(28px, env(safe-area-inset-bottom)); padding: 14px 18px; border-radius: 16px; background: rgba(6,8,16,.78); text-align: center; }
+  #boot b { display: block; font: 900 2rem Impact, sans-serif; letter-spacing: .14em; color: #ffd54f; }
+  #gate { position: fixed; inset: 0; overflow: auto; padding: max(16px, env(safe-area-inset-top)) 14px 28px; box-sizing: border-box; }
+  #gate h1 { margin: 8px 0 4px; letter-spacing: .18em; color: #ffd54f; font-family: Impact, sans-serif; }
+  #gate .lead { margin: 0 0 12px; color: #d9d0bc; max-width: 38rem; }
+  #gate h2 { margin: 16px 0 8px; font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; color: #ffe082; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row button { text-align: left; border-radius: 12px; border: 2px solid #3a3a4a; background: rgba(0,0,0,.35); padding: 10px; min-height: 64px; }
+  .row button b { display: block; }
+  .row button small { display: block; color: #bbb; margin-top: 3px; }
+  .row button.humans { border-color: #c9a227; }
+  .row button.creators { border-color: #ce93d8; }
+  .row button.kami { border-color: #7b5cff; }
+  .row button.brugholi { border-color: #ef5350; }
+  .row button.locked { opacity: .55; }
+  #gateNote { min-height: 1.2em; color: #ffe082; }
+  #backMenu { margin-top: 8px; border: 0; background: transparent; color: #ffe082; padding: 8px 0; }
+  #world { position: fixed; inset: 0; }
+  #world[hidden], #gate[hidden], #sheet[hidden], #near[hidden] { display: none !important; }
+  #view { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .tag, .floater { position: absolute; transform: translate(-50%, -120%); font-size: 12px; font-weight: 700; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+  .floater { font-size: 15px; }
+  #hud { position: absolute; inset: 0; pointer-events: none; }
+  #hud button, #near, #sheet { pointer-events: auto; }
+  #top { display: flex; gap: 8px; align-items: flex-start; padding: max(8px, env(safe-area-inset-top)) 128px 0 10px; }
+  #top button, #bandage, #battle, #sign, #near { border: 0; border-radius: 999px; background: rgba(6,8,16,.78); color: #ffe082; padding: 8px 12px; }
+  #who { font-weight: 800; }
+  #where, #quest { font-size: 12px; color: #e6dcc4; }
+  #tokens { margin-left: auto; color: #ffd54f; font-weight: 800; }
+  #bars { margin: 8px 10px 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; max-width: 280px; }
+  #hp, #xp { height: 8px; background: rgba(0,0,0,.45); border-radius: 99px; overflow: hidden; grid-column: 1; }
+  #hp > span { display: block; height: 100%; width: 100%; background: #ef5350; }
+  #xp > span { display: block; height: 100%; width: 0; background: #ffd54f; }
+  #lv { display: none; }
+  #quest { margin: 8px 12px 0; max-width: calc(100vw - 150px); background: rgba(6,8,16,.55); padding: 6px 8px; border-radius: 8px; line-height: 1.35; }
+  #points { font-size: 11px; color: #ffe082; }
+  #guide { display: flex; gap: 8px; align-items: center; margin: 6px 12px 0; max-width: calc(100vw - 150px); background: rgba(6,8,16,.78); color: #fff8e1; border: 0; border-radius: 12px; padding: 8px 10px; text-align: left; }
+  #needle { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 12px solid #ffd54f; flex: 0 0 auto; transform-origin: 50% 65%; }
+  #guideText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  #mini { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 8px; width: 116px; height: 116px; border-radius: 12px; background: rgba(0,0,0,.35); }
+  #bandage, #battle, #sign {
+    position: absolute;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    min-height: 48px;
+    max-width: 42vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #bandage { left: 8px; width: 28vw; }
+  #sign { left: 50%; transform: translateX(-50%); width: 38vw; text-align: center; font-weight: 800; border: 1px solid #ffd54f; }
+  #sign[data-cool="1"] { opacity: .62; }
+  #battle { right: 8px; width: 24vw; text-align: center; }
+  #near { position: absolute; left: 50%; bottom: max(64px, calc(16px + env(safe-area-inset-bottom))); transform: translateX(-50%); max-width: 80vw; }
+  #toast { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); background: rgba(6,8,16,.82); color: #fff8e1; padding: 10px 12px; border-radius: 12px; max-width: 80vw; text-align: center; }
+  #sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 62%; overflow: auto; background: rgba(8,10,18,.94); border-radius: 16px 16px 0 0; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+  #sheet h3 { margin: 0 0 4px; color: #ffd54f; }
+  #sheet p { margin: 0 0 8px; color: #ddd; font-size: .92rem; }
+  #sheet button, .buy { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 10px; border-radius: 10px; border: 1px solid #3a3a4a; background: #161622; min-height: 44px; font-size: 14px; }
+  #quest { white-space: normal; }
+  #sheet .rowbtns { display: flex; gap: 8px; }
+  #sheet .rowbtns button { width: auto; }
+</style>
+</head>
+<body>
+<div id="boot"><div><b>LEGENDS</b><div id="bootLabel">Raising the world…</div></div></div>
+<div id="gate" hidden>
+  <h1>LEGENDS</h1>
+  <p class="lead">Humans are from Earth. Earth was destroyed, so ten thousand of them slept on the origin ship. The ship landed on Landfall and became Habitat One — armory, weaponsmith, barracks, storage, med bay. Creators and Kami are other skies. The Brugholi are under Landfall. The humans do not know it yet.</p>
+  <div id="gateNote"></div>
+  <div id="roster"></div>
+  <button id="backMenu" type="button">Back to Dominion</button>
+</div>
+<div id="world" hidden>
+  <canvas id="view"></canvas>
+  <div id="tags"></div>
+  <div id="hud">
+    <div id="top">
+      <button id="heroes" type="button">Heroes</button>
+      <button id="lore" type="button">Tale</button>
+      <button id="pack" type="button">Pack</button>
+      <div><div id="who"></div><div id="points"></div><div id="where"></div></div>
+      <div id="tokens"></div>
+    </div>
+    <div id="bars"><div id="hp"><span></span></div><div id="xp"><span></span></div><div id="lv"></div></div>
+    <div id="quest"></div>
+    <button id="guide" type="button"><i id="needle"></i><span id="guideText">Guide</span></button>
+    <canvas id="mini" width="232" height="232"></canvas>
+    <button id="bandage" type="button">Bandage 0</button>
+    <button id="sign" type="button">Ability</button>
+    <button id="battle" type="button">Quests</button>
+    <button id="near" type="button" hidden>Talk</button>
+    <div id="toast" hidden></div>
+  </div>
+  <div id="sheet" hidden></div>
+</div>
+<script src="src/campaign/campaign_data.embed.js"></script>
+<script src="src/campaign/campaign_engine.js"></script>
+<script src="src/campaign/campaign_objectives.js"></script>
+<script src="src/campaign/campaign_field.js"></script>
+<script src="src/campaign/campaign-heroes.js"></script>
+<script src="src/campaign/campaign-hero-abilities.js"></script>
+<script src="src/campaign/campaign-equipment.js"></script>
+<script src="src/campaign/campaign-inventory.js"></script>
+<script src="src/campaign/campaign-loadout-ui.js"></script>
+<script src="campaign/world.js"></script>
+<script>
+(function () {
+  var parts = ["vendor/three-00.js", "vendor/three-01.js", "vendor/three-02.js"];
+  var label = document.getElementById("bootLabel");
+  function pull(i, acc) {
+    if (i >= parts.length) {
+      var s = document.createElement("script");
+      s.text = acc;
+      document.body.appendChild(s);
+      if (!window.THREE) throw new Error("THREE");
+      return;
+    }
+    label.textContent = "Raising the world " + (i + 1) + "/" + parts.length;
+    return fetch(parts[i]).then(function (r) {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.text();
+    }).then(function (t) { return pull(i + 1, acc + t); });
+  }
+  pull(0, "").then(function () {
+    document.getElementById("boot").style.display = "none";
+    window.LEGEND_WORLD.start(window.THREE);
+  }).catch(function () {
+    label.textContent = "Couldn’t raise the world — tap to retry";
+    document.getElementById("boot").onclick = function () { location.reload(); };
+  });
+})();
+</script>
+</body>
+</html>

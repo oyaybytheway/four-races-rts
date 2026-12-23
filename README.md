@@ -1,17 +1,9 @@
-# LEGENDS static deploy (GitHub Pages / any static host)
+# LEGENDS
 
-## Files
-- `index.html` — adaptive PC+touch build (default)
-- `mobile.html` — touch-forced UI (large buttons, Quick Match dock)
-- `manifest.webmanifest`, `icon-192.png`, `icon-512.png` — PWA / Add to Home Screen
-- `sw.js` — light offline shell cache
-- `relay/` — WebSocket multiplayer relay (`npm start`, set PORT)
+Story Mode is the 3D open world: four peoples, 25 quests each, 16 people you can walk after their quest, and 30 set pieces earned on that road (Vesper, Ark, Cradle, Cinder, Lattice, Goreheart). Dominion is the separate RTS match. The person you walk, and what they are wearing, leads that match.
 
-## GitHub Pages
-1. Push this `deploy/` folder as the Pages root (or `/docs`).
-2. Open the site on your phone → browser menu → **Add to Home Screen**.
-3. Multiplayer needs the relay hosted separately (Railway/Render/Fly) and `NET` URL pointed at it.
-
-## Manual UI switch
-- `?ui=mobile` or the in-menu **Phone layout** button → `mobile.html`
-- `?ui=pc` or **Desktop layout** → `index.html`
+- `index.html` — Dominion, phone or desktop
+- `mobile.html` — the same match with the phone layout forced
+- `campaign.html` — the story world
+- `Legends/campaign/campaign_data.json` — the canon names, quests, and gear
+- `src/campaign/` — quest law, heroes, wardrobe
