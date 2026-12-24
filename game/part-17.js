@@ -12,13 +12,13 @@ const SFX=(function(){
   const IDX=()=>window.VOX_IDX||{};
   function lines(u,kind){const r=IDX()[u.owner.race]||{};const alias={combat:{humans:'marine',creators:'mechbot',kami:'guardian',brugholi:'grunt'},special:{humans:'gunner',creators:'transformer',kami:'oracle',brugholi:'abomination'}};
     let t=u.type;if(alias[t])t=alias[t][u.owner.race]||t;const d=r[t]||r.grunt||r.marine||r.mechbot||r.guardian;if(!d)return null;return d[kind]||d.sel}
-  function say(u,kind){if(!u||!u.owner||!u.owner.isPlayer||!init()||S.mute)return;const now=performance.now();if(now<voiceBusyUntil)return;
+  function say(u,kind){if(window.LegendsVoices)return;if(!u||!u.owner||!u.owner.isPlayer||!init()||S.mute)return;const now=performance.now();if(now<voiceBusyUntil)return;
     const ls=lines(u,kind);if(!ls||!ls.length)return;const n=ls[Math.floor(Math.random()*ls.length)];const p=decode(n);if(!p)return;voiceBusyUntil=now+400;
     p.then(b=>{if(!b)return;const s=ctx.createBufferSource();s.buffer=b;s.connect(vGain);s.start();voiceBusyUntil=performance.now()+b.duration*1000+150;window._lastVoice=n})}
-  function onSelect(){const u=(typeof selected!=='undefined'&&selected[0]);if(!u||!u.owner||!u.owner.isPlayer||u.btype)return;const now=performance.now();
+  function onSelect(){if(window.LegendsVoices){const u=(typeof selected!=='undefined'&&selected.find(x=>x&&!x.btype&&x.owner&&x.owner.isPlayer));if(u)window.LegendsVoices.play(u,'select');return;}const u=(typeof selected!=='undefined'&&selected[0]);if(!u||!u.owner||!u.owner.isPlayer||u.btype)return;const now=performance.now();
     if(u===lastSel&&now-lastClickT<2500)clicks++;else clicks=1;lastSel=u;lastClickT=now;
     if(u!==lastSel||now-lastSelT>250){lastSelT=now;say(u,clicks>=4&&IDX()[u.owner.race]&&lines(u,'ann')!==lines(u,'sel')?'ann':'sel')}}
-  function onCommand(){const u=(typeof selected!=='undefined'&&selected.find(x=>x&&!x.btype&&x.owner&&x.owner.isPlayer));if(u)say(u,'cmd')}
+  function onCommand(){if(window.LegendsVoices){const u=(typeof selected!=='undefined'&&selected.find(x=>x&&!x.btype&&x.owner&&x.owner.isPlayer));if(u)window.LegendsVoices.play(u,'command');return;}const u=(typeof selected!=='undefined'&&selected.find(x=>x&&!x.btype&&x.owner&&x.owner.isPlayer));if(u)say(u,'cmd')}
   // ---- procedural SFX ----
   let noiseB=null;function noise(){if(noiseB)return noiseB;const n=ctx.sampleRate*2,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return noiseB=b}
   const lastS={};function ok(k,gap){const t=performance.now();if(lastS[k]&&t-lastS[k]<gap)return false;lastS[k]=t;return true}
@@ -1046,6 +1046,7 @@ function createUnit(owner,type,x,y){
     u.maxHp+=bonus; u.hp+=bonus;
   }
   applyUpgradesToNewUnit(u, owner);
+  if(window.LegendsVoices&&window.LegendsVoices.assignGender) window.LegendsVoices.assignGender(u);
   return u;
 }
 function createBuilding(owner,btype,x,y){if(T3.active){const _r=RACES[owner.race][btype];if(_r&&!_r._big){_r.radius=Math.round((_r.radius||34)*1.5);_r._big=1}}if(T3.active&&!owner.isPlayer&&btype!=='main'){const _q=T3.snapBuild(x,y);x=_q.x;y=_q.y}const race=RACES[owner.race],def=race[btype];const b={id:Math.random().toString(36).slice(2),owner,btype,name:def.name,x,y,hp:def.hp,maxHp:def.hp,radius:def.radius||34,queue:[],produceTimer:0,isDead:false,burnStacks:0,cannotRepair:false,rallyX:null,rallyY:null};if(btype==='defense'){b.damage=def.damage;b.range=def.range;b.cooldown=def.cooldown;b.attackCooldown=0}return b}
@@ -1754,7 +1755,7 @@ if(pendingRally){
   pendingRally=null; updateSelectedUI();
   pointer.down=false; isDragging=false; return;
 }
-if(pendingBuild){const worker=pendingBuild.worker;if(worker&&!worker.isDead&&worker.owner.isPlayer){const race=RACES[worker.owner.race],def=race[pendingBuild.type];if(worker.owner.minerals>=def.costM&&worker.owner.energy>=def.costE){let tooClose=false;if(!T3.canBuild(pointer.worldX,pointer.worldY)){showMessage('Ground too steep to build here',1.5);pointer.down=false;isDragging=false;return}buildings.forEach(b=>{if(!b.isDead&&dist(b,{x:pointer.worldX,y:pointer.worldY})<70)tooClose=true});if(!tooClose){worker.owner.minerals-=def.costM;worker.owner.energy-=def.costE;worker.constructing={type:pendingBuild.type,x:pointer.worldX,y:pointer.worldY,progress:0,time:def.time,name:def.name};worker.target=null;worker.gatherTarget=null;worker.preferredResource=null;showMessage(worker.name+' building '+def.name+'...',2);pendingBuild=null;updateSelectedUI()}else showMessage('Too close to another building',1.3)}else{showMessage('Not enough resources',1.3);pendingBuild=null}}else pendingBuild=null;pointer.down=false;isDragging=false;return}
+if(pendingBuild){const worker=pendingBuild.worker;if(worker&&!worker.isDead&&worker.owner.isPlayer){const race=RACES[worker.owner.race],def=race[pendingBuild.type];if(worker.owner.minerals>=def.costM&&worker.owner.energy>=def.costE){let tooClose=false;if(!T3.canBuild(pointer.worldX,pointer.worldY)){showMessage('Ground too steep to build here',1.5);pointer.down=false;isDragging=false;return}buildings.forEach(b=>{if(!b.isDead&&dist(b,{x:pointer.worldX,y:pointer.worldY})<70)tooClose=true});if(!tooClose){worker.owner.minerals-=def.costM;worker.owner.energy-=def.costE;worker.constructing={type:pendingBuild.type,x:pointer.worldX,y:pointer.worldY,progress:0,time:def.time,name:def.name};worker.target=null;worker.gatherTarget=null;worker.preferredResource=null;showMessage(worker.name+' building '+def.name+'...',2);try{if(window.LegendsVoices)window.LegendsVoices.play(worker,'command')}catch(e){}pendingBuild=null;updateSelectedUI()}else showMessage('Too close to another building',1.3)}else{showMessage('Not enough resources',1.3);pendingBuild=null}}else pendingBuild=null;pointer.down=false;isDragging=false;return}
 if(pendingSkill){
   const u=pendingSkill.unit;
   if(!u||u.isDead){pendingSkill=null;pointer.down=false;isDragging=false;return;}
@@ -1819,6 +1820,7 @@ if(selected.length>0&&(!target||(target.owner&&!target.owner.isPlayer)||target.a
     }
   });
   showMessage(selected.some(u=>u.gatherTarget)?'Gathering':'Orders issued',.9);
+  try{if(window.LegendsVoices){const vu=selected.find(x=>x&&!x.btype&&x.owner&&x.owner.isPlayer);if(vu)window.LegendsVoices.play(vu,'command')}}catch(e){}
 }
 else{
 // Click bomb to detonate (owner only); double-click same
@@ -2701,7 +2703,7 @@ if(ac&&selected.length===1){
     note.textContent='Piloted — online';prod.appendChild(note);
   }
 }
-const hero=selected.find(s=>s.type==='hero'&&s.owner&&s.owner.isPlayer);if(hero&&selected.length===1){const btn=document.createElement('button');btn.className='prod-btn';const ready=hero.abilityTimer<=0;btn.setAttribute('data-cdkey','abilityTimer');btn.setAttribute('data-label',hero.ability);btn.innerHTML=hero.ability+(ready?'':' ('+Math.ceil(hero.abilityTimer)+'s)');btn.disabled=!ready;btn.onclick=()=>{if(hero.abilityTimer>0)return;activateHeroAbility(hero);updateSelectedUI()};prod.appendChild(btn)}syncCenterJob()}
+const hero=selected.find(s=>s.type==='hero'&&s.owner&&s.owner.isPlayer);if(hero&&selected.length===1){const btn=document.createElement('button');btn.className='prod-btn';const ready=hero.abilityTimer<=0;btn.setAttribute('data-cdkey','abilityTimer');btn.setAttribute('data-label',hero.ability);btn.innerHTML=hero.ability+(ready?'':' ('+Math.ceil(hero.abilityTimer)+'s)');btn.disabled=!ready;btn.onclick=()=>{if(hero.abilityTimer>0)return;activateHeroAbility(hero);try{if(window.LegendsVoices)window.LegendsVoices.play(hero,'command')}catch(e){}updateSelectedUI()};prod.appendChild(btn)}syncCenterJob()}
 function syncCenterJob(){const el=document.getElementById('buildQueue');if(!el||el.classList.contains('show'))return;const w=selected.find(s=>s&&s.constructing&&s.owner&&s.owner.isPlayer);if(w){const c=w.constructing;showCenterJob({title:'Constructing',name:c.name||'Building',progress:c.progress||0,time:c.time||1});return}const src=selected.find(s=>s&&s.btype&&s.owner&&s.owner.isPlayer&&s.owner.researching);if(src){const r=src.owner.researching;showCenterJob({title:'Research',name:r.label,progress:r.progress||0,time:r.time||1})}}
 function updateResourceUI(){const p=players.find(pl=>pl.isPlayer);if(p){recalcSupply(p);document.getElementById('resMinerals').textContent=Math.floor(p.minerals);document.getElementById('resEnergy').textContent=Math.floor(p.energy);document.getElementById('resSupply').textContent=p.supply+'/'+p.maxSupply}}
 
@@ -3587,6 +3589,7 @@ canvas.addEventListener('contextmenu', e => {
       u.gatherTarget = null; u.preferredResource = null;
     });
     showMessage('Move order', 0.8);
+    try{if(window.LegendsVoices){const vu=selected.find(x=>x&&!x.btype&&x.owner&&x.owner.isPlayer);if(vu)window.LegendsVoices.play(vu,'command')}}catch(e){}
   }
 });
 

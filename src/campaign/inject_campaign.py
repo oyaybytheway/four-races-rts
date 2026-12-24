@@ -6,7 +6,7 @@ import re
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src" / "campaign"
 DATA = ROOT / "Legends" / "campaign" / "campaign_data.json"
-A1 = ["campaign_data.embed", "campaign_engine", "campaign_objectives"]
+A1 = ["campaign_data.embed", "campaign_engine", "campaign_objectives", "voice_manifest.embed", "unit_voices"]
 BLOCK = re.compile(r'<script data-campaign="([^"]+)">.*?</script>\n?', re.S)
 
 
@@ -21,11 +21,15 @@ def sources():
     embed = embed_text()
     (SRC / "campaign_data.embed.js").write_text(embed, encoding="utf-8")
     out = {"campaign_data.embed": embed}
-    for name in ("campaign_engine", "campaign_objectives"):
+    for name in ("campaign_engine", "campaign_objectives", "unit_voices"):
         text = (SRC / f"{name}.js").read_text(encoding="utf-8")
         if not text.endswith("\n"):
             text += "\n"
         out[name] = text
+    voice = (SRC / "voice_manifest.embed.js").read_text(encoding="utf-8")
+    if not voice.endswith("\n"):
+        voice += "\n"
+    out["voice_manifest.embed"] = voice
     return out
 
 

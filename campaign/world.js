@@ -2876,6 +2876,17 @@
     });
     return out;
   }
+  function storyVoice(kind) {
+    if (!window.LegendsVoices || !player.heroId) return;
+    if (!player._voiceUnit) {
+      player._voiceUnit = { id: player.heroId, type: "hero", owner: { race: player.race, isPlayer: true }, _lastVoiceIdx: -1 };
+    }
+    player._voiceUnit.campaignHeroId = player.heroId;
+    player._voiceUnit.owner.race = player.race;
+    player._voiceUnit.id = player.heroId;
+    window.LegendsVoices.noteGesture();
+    window.LegendsVoices.play(player._voiceUnit, kind || "select");
+  }
   function castSign() {
     var spec = signSpec();
     if (!spec || !window.LegendsHeroAbilities) return;
@@ -2907,6 +2918,7 @@
     });
     if (!ok) return;
     player.signCd = spec.cd;
+    storyVoice("command");
     pulseSign();
     paintHud();
   }
@@ -2989,6 +3001,7 @@
     player.signHaste = 0;
     player.signHasteUntil = 0;
     if (window.LegendsHeroes) window.LegendsHeroes.selectHero(hero.race, hero.id);
+    storyVoice("select");
     applyWornFromLoadout(hero.id);
     var prog = heroProg();
     if (hero.race === "brugholi" && prog.level < WAKE) prog.level = WAKE;
